@@ -44,6 +44,13 @@ Rarity scoreRarity(const Aircraft& a, int typeRarity, bool typeIsMilitary);
 // Emergency squawks: 7500 hijack, 7600 radio failure, 7700 general emergency.
 bool isEmergencySquawk(uint16_t squawk);
 
+// True when the aircraft is flying under its own registration rather than an airline
+// flight number: private planes, flight schools, air ambulances, small charters. Such
+// flights rarely have a published route. Matches the callsign against the registration
+// (ignoring dashes and spaces, so "CGABC" = "C-GABC") and, when the feed has no
+// registration, recognises US N-numbers ("N" + digit 1-9 + up to 4 letters/digits).
+bool isTailNumberCallsign(const char* callsign, const char* reg);
+
 struct SelectorConfig {
   float rangeKm = 30;         // "closest aircraft" radius
   float rareRangeKm = 80;     // rare aircraft can take over from further away

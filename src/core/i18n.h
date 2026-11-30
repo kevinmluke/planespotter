@@ -11,7 +11,7 @@ enum class S : uint16_t {
   // Status bar
   Live, Delayed, Offline, AircraftCount,
   // Aircraft screen
-  Altitude, Speed, Heading, Distance, RouteUnknown, OnGround, Reg,
+  Altitude, Speed, Heading, Distance, RouteUnknown, PrivateFlight, OnGround, Reg,
   QuietSkies, NoAircraftWithin,
   // Takeover banners
   RareAircraft, Military, Emergency, Sq7500, Sq7600, Sq7700, DeclaredEmergency,

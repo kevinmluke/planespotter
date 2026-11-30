@@ -102,6 +102,24 @@ int main() {
     drawAircraft(cv, as);
     save(canvas, "01_aircraft" + sfx);
 
+    // Private plane flying under its registration, no published route
+    as.ac = AircraftView();
+    std::strcpy(as.ac.flight, "N172SP");
+    std::strcpy(as.ac.callsign, "N172SP");
+    std::strcpy(as.ac.model, "Cessna 172 Skyhawk");
+    std::strcpy(as.ac.reg, "N172SP");
+    std::strcpy(as.ac.typeCode, "C172");
+    as.ac.privateFlight = true;
+    as.ac.altFt = 3500;
+    as.ac.vrateFpm = 0;
+    as.ac.gsKt = 105;
+    as.ac.trackDeg = 140;
+    as.ac.distKm = 3.1f;
+    as.ac.bearingDeg = 75;
+    as.ac.family = db::familyIndex("single_high");
+    drawAircraft(cv, as);
+    save(canvas, "01_private" + sfx);
+
     // Rare takeover: BelugaXL
     as = AircraftScreen();
     setCommon(as.c, lang);

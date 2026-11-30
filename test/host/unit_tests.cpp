@@ -104,6 +104,23 @@ static ac::Aircraft mk(const char* hex, float dist, int32_t alt = 20000, uint16_
   return a;
 }
 
+static void testTailNumbers() {
+  CHECK(ac::isTailNumberCallsign("N912SM", "N912SM"));
+  CHECK(ac::isTailNumberCallsign("N912SM", ""));          // no registration in the feed
+  CHECK(ac::isTailNumberCallsign("N1", nullptr));
+  CHECK(ac::isTailNumberCallsign("CGABC", "C-GABC"));     // Canada: dash dropped in the callsign
+  CHECK(ac::isTailNumberCallsign("GABCD ", "G-ABCD"));    // UK, padded callsign
+  CHECK(ac::isTailNumberCallsign("dhabc", "D-HABC"));     // case-insensitive
+  CHECK(!ac::isTailNumberCallsign("UAL1234", "N401UA"));  // airline flight number
+  CHECK(!ac::isTailNumberCallsign("UAL1234", ""));
+  CHECK(!ac::isTailNumberCallsign("N0ABC", ""));          // N-numbers never start with 0
+  CHECK(!ac::isTailNumberCallsign("N1234567", ""));       // too long
+  CHECK(!ac::isTailNumberCallsign("NKS123", ""));         // Spirit Airlines
+  CHECK(!ac::isTailNumberCallsign("", "N912SM"));
+  CHECK(!ac::isTailNumberCallsign("N912SM", "N912SN"));   // registration known and different
+  CHECK(std::strcmp(i18n::tr(i18n::Lang::EN, i18n::S::PrivateFlight), "Private flight") == 0);
+}
+
 static void testRarityAndSelection() {
   ac::Aircraft a = mk("aaaaaa", 10);
   CHECK(ac::scoreRarity(a, 0, false).score == 0);
@@ -292,6 +309,7 @@ int main() {
   testGeo();
   testText();
   testI18n();
+  testTailNumbers();
   testRarityAndSelection();
   testDb();
   testSanta();

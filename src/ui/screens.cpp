@@ -458,7 +458,7 @@ void statCells(Canvas& cv, const AircraftView& a, const Common& c, int x0, int w
 void routeLine(Canvas& cv, const AircraftView& a, const Common& c, int x0, int x1, int yText, int yLine) {
   if (!a.hasRoute) {
     dashedLine(cv, x0, yLine, x1, yLine, 4, 4, gInk);
-    const char* t = tr(c.lang, S::RouteUnknown);
+    const char* t = tr(c.lang, a.privateFlight ? S::PrivateFlight : S::RouteUnknown);
     const int w = textWidth(cv, F_BODY, t);
     cv.g.fillRect((x0 + x1) / 2 - w / 2 - 8, yLine - 12, w + 16, 24, gPaper);
     drawText(cv, F_BODY, (x0 + x1) / 2, yLine + 6, t, Align::Center);
@@ -493,7 +493,7 @@ void routeLine(Canvas& cv, const AircraftView& a, const Common& c, int x0, int x
 // One-row variant: "Paris  CDG  ---✈---  JFK  New York".
 void routeCompact(Canvas& cv, const AircraftView& a, const Common& c, int x0, int x1, int y) {
   if (!a.hasRoute) {
-    drawText(cv, F_BODY, x0, y, tr(c.lang, S::RouteUnknown));
+    drawText(cv, F_BODY, x0, y, tr(c.lang, a.privateFlight ? S::PrivateFlight : S::RouteUnknown));
     return;
   }
   const uint8_t* const fonts[] = {F_MED_B, F_BODY_B, F_SMALL};

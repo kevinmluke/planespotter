@@ -613,6 +613,8 @@ void fillAircraftView(ui::AircraftView& v, const ac::Aircraft& a, const ac::Sele
     snprintf(v.destCode, sizeof(v.destCode), "%s", route->destCode);
     v.routeProgress = q(feeds::routeProgress(*route, a.lat, a.lon), 0.01f);
   }
+  // The route is still looked up for these; the label only replaces "Route unknown".
+  v.privateFlight = !v.hasRoute && ac::isTailNumberCallsign(a.callsign, a.reg);
   // Quantised so that the e-paper only refreshes for visible changes
   v.altFt = a.altFt == ac::kAltUnknown ? a.altFt : static_cast<int32_t>(std::lround(a.altFt / 100.0) * 100);
   v.onGround = a.onGround;

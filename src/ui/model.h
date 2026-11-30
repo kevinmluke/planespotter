@@ -42,6 +42,7 @@ struct AircraftView {
   char reg[12] = "";
   char typeCode[5] = "";
   bool hasRoute = false;
+  bool privateFlight = false;  // no route and flying under its registration: "Private flight"
   char originCity[32] = "", originCode[5] = "";
   char destCity[32] = "", destCode[5] = "";
   float routeProgress = -1;    // 0..1 along the route, < 0 unknown

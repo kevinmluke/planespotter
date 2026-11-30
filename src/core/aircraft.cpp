@@ -6,6 +6,29 @@ namespace ac {
 
 bool isEmergencySquawk(uint16_t s) { return s == 7500 || s == 7600 || s == 7700; }
 
+namespace {
+// Upper-case letters and digits only, at most n-1 characters.
+void normalizeId(const char* in, char* out, size_t n) {
+  size_t k = 0;
+  for (; in && *in && k + 1 < n; in++) {
+    char ch = *in;
+    if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
+    if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) out[k++] = ch;
+  }
+  out[k] = 0;
+}
+}  // namespace
+
+bool isTailNumberCallsign(const char* callsign, const char* reg) {
+  char cs[12], rg[16];
+  normalizeId(callsign, cs, sizeof(cs));
+  if (!cs[0]) return false;
+  normalizeId(reg, rg, sizeof(rg));
+  if (rg[0]) return std::strcmp(cs, rg) == 0;
+  const size_t len = std::strlen(cs);
+  return cs[0] == 'N' && cs[1] >= '1' && cs[1] <= '9' && len >= 2 && len <= 6;
+}
+
 Rarity scoreRarity(const Aircraft& a, int typeRarity, bool typeIsMilitary) {
   Rarity r;
   if (isEmergencySquawk(a.squawk) || a.emergencyFlag) {

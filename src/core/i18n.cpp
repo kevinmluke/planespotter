@@ -21,6 +21,7 @@ const Pair kStrings[] = {
     {S::Heading, "HEADING", "CAP"},
     {S::Distance, "DISTANCE", "DISTANCE"},
     {S::RouteUnknown, "Route unknown", "Trajet inconnu"},
+    {S::PrivateFlight, "Private flight", "Vol privé"},
     {S::OnGround, "On the ground", "Au sol"},
     {S::Reg, "Reg.", "Immat."},
     {S::QuietSkies, "Quiet skies", "Ciel calme"},
