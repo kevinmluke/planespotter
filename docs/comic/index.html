@@ -9,6 +9,7 @@ html, body { margin: 0; }:root{color-scheme:light;box-sizing:border-box;padding-
 <body>
 </head><body>
 <title>PlaneSpotter Comics #1</title>
+<meta name="claude:search" content="A comic-book style owner's manual for a DIY e-paper desk display that shows aircraft overhead. Panels walk through printing the case, soldering the button, wiring, flashing, setup, everyday use and updates, with bold inked borders, halftone dots and sound-effect lettering.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -347,7 +348,7 @@ img.line-art { width: 100%; height: auto; background: var(--paper); }
       </div>
       <div class="part">
         <svg viewBox="0 0 160 70" aria-hidden="true"><rect x="58" y="16" width="44" height="40" rx="3" fill="#2b2b2b" stroke="#121212" stroke-width="3"/><circle cx="80" cy="36" r="11" fill="#e8352b" stroke="#121212" stroke-width="3"/><g stroke="#8a8a8a" stroke-width="3"><line x1="62" y1="56" x2="62" y2="66"/><line x1="98" y1="56" x2="98" y2="66"/></g></svg>
-        <b>6 × 6 mm push button</b><span>Plus two short wires to GPIO 0 and GND.</span>
+        <b>6 × 6 mm push button</b><span>Plus one female–female jumper wire, cut in half and soldered on (see the solder panels).</span>
       </div>
       <div class="part">
         <svg viewBox="0 0 160 70" aria-hidden="true"><g fill="#c9ccd1" stroke="#121212" stroke-width="2"><rect x="30" y="20" width="16" height="6" rx="2"/><rect x="35" y="26" width="6" height="30"/><rect x="62" y="20" width="16" height="6" rx="2"/><rect x="67" y="26" width="6" height="24"/></g><g fill="#121212"><rect x="96" y="22" width="16" height="10" rx="5"/><rect x="118" y="22" width="16" height="10" rx="5"/><rect x="96" y="40" width="16" height="10" rx="5"/><rect x="118" y="40" width="16" height="10" rx="5"/></g></svg>
@@ -409,9 +410,55 @@ img.line-art { width: 100%; height: auto; background: var(--paper); }
     <div class="balloon up">Five parts. Six screws. Let's go!</div>
   </div>
 
+  <div class="panel s4 dots-c">
+    <div class="cap">Solder the button: your first two joints</div>
+    <div class="sfx abs yellow" style="right:14px; top:8px; transform:rotate(7deg); font-size:34px" aria-hidden="true">SSSS!</div>
+    <svg viewBox="0 0 320 130" role="img" aria-label="Top view of the push button: wires are soldered to two diagonally opposite legs, covered with heat-shrink, and end in plugs labelled GPIO 0 and GND" style="width:100%;max-width:520px;height:auto;align-self:center">
+      <g stroke="#121212" stroke-width="3">
+        <rect x="118" y="30" width="70" height="70" rx="4" fill="#2b2b2b"/>
+        <circle cx="153" cy="65" r="17" fill="#e8352b"/>
+        <rect x="104" y="38" width="14" height="6" fill="#c9ccd1"/><rect x="104" y="86" width="14" height="6" fill="#c9ccd1" opacity=".45"/>
+        <rect x="188" y="38" width="14" height="6" fill="#c9ccd1" opacity=".45"/><rect x="188" y="86" width="14" height="6" fill="#c9ccd1"/>
+      </g>
+      <path d="M104 41 C 80 41, 70 20, 40 20" fill="none" stroke="#121212" stroke-width="8"/><path d="M104 41 C 80 41, 70 20, 40 20" fill="none" stroke="#9aa0a6" stroke-width="4"/>
+      <path d="M202 89 C 228 89, 240 110, 272 110" fill="none" stroke="#121212" stroke-width="8"/><path d="M202 89 C 228 89, 240 110, 272 110" fill="none" stroke="#3a3a3a" stroke-width="4"/>
+      <rect x="84" y="34" width="22" height="13" rx="3" fill="#1f6fb2" stroke="#121212" stroke-width="2.5"/>
+      <rect x="200" y="82" width="22" height="13" rx="3" fill="#1f6fb2" stroke="#121212" stroke-width="2.5"/>
+      <rect x="10" y="12" width="32" height="16" rx="3" fill="#121212"/><rect x="270" y="102" width="32" height="16" rx="3" fill="#121212"/>
+      <g font-family="inherit" font-weight="700" font-size="13" fill="#121212">
+        <text x="10" y="46">to GPIO 0</text><text x="252" y="96">to GND</text>
+        <text x="118" y="122">diagonal corners</text>
+        <text x="28" y="64" font-size="11" fill="#1f6fb2">heat-shrink</text>
+      </g>
+      <path d="M115 112 L109 49 M190 112 L196 96" stroke="#121212" stroke-width="2" stroke-dasharray="3 3" fill="none"/>
+    </svg>
+    <ol class="steps">
+      <li><b>Cut</b> a female–female jumper in half (about 15 cm each). The plug ends go on the ESP32 pins, so you never solder near the board.</li>
+      <li><b>Strip</b> 3 mm off each cut end and twist the strands tight.</li>
+      <li><b>Tin</b> each wire end: heat the wire, feed solder into the <i>wire</i> (not the tip) until it turns silver.</li>
+      <li><b>Tin two diagonally opposite legs</b> of the button. Diagonal corners are always the right pair. Touch for <b>under 3 seconds</b>, or the plastic melts.</li>
+      <li><b>Slide the heat-shrink on</b> each wire <i>before</i> joining. Everyone forgets this once!</li>
+      <li><b>Join:</b> hold wire to leg, touch the iron 1–2 s, lift it, and keep still for 3 s. Shiny and smooth = good. Dull and lumpy = reheat with a dab of flux.</li>
+      <li><b>Shrink</b> the tubing over each joint, then <b>test</b>: a multimeter on the beep setting should beep only while the button is pressed.</li>
+    </ol>
+  </div>
+
+  <div class="panel s2 dots-y">
+    <div class="cap">Soldering kit &amp; safety</div>
+    <ul class="ticks">
+      <li>Temperature-controlled iron with a stand, set to <b>330–350 °C</b> (lead-free solder: about 20 °C hotter)</li>
+      <li>0.6–0.8 mm rosin-core solder; a flux pen helps a lot</li>
+      <li>Wire strippers, flush cutters, 2 mm heat-shrink, heat gun or hair dryer</li>
+      <li>Helping hands or Blu-Tack to hold the button</li>
+      <li>A few spare buttons: they cost pennies</li>
+    </ul>
+    <div class="warn"><b>Hot!</b> Always put the iron back in its stand and never catch a falling one. Wear glasses when trimming wires, use a fan, and wash your hands after leaded solder.</div>
+    <div class="balloon up">Practise on two scrap wires first. Five minutes, then you're a pro!</div>
+  </div>
+
   <div class="panel s2">
     <div class="cap num"><b>1</b>The button</div>
-    <p class="note">Drop the <b>button cap</b> into the hole in the top, from inside. Push the push button up into the tube until it touches the cap. Fix it with a dab of hot glue, then connect its two wires.</p>
+    <p class="note">Drop the <b>button cap</b> into the hole in the top, from inside. Push the push button up into the tube until it touches the cap. Fix it with a dab of hot glue, then plug its two soldered wires onto <b>GPIO 0</b> and <b>GND</b> (either way round).</p>
     <div class="sfx" style="align-self:flex-end; transform:rotate(-6deg)" aria-hidden="true">CLICK!</div>
   </div>
   <div class="panel s2">
