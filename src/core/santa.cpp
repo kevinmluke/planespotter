@@ -64,4 +64,40 @@ bool sleigh(int64_t now, double homeLat, double homeLon, float rangeKm, ac::Airc
   return true;
 }
 
+int64_t departure(int64_t now) { return daysFromCivil(yearOf(now), 12, 25) * 86400 - 12 * 3600; }
+
+bool trackerActive(int64_t now, double homeLon, int tzOffsetS) {
+  const int64_t localDec24 = daysFromCivil(yearOf(now), 12, 24) * 86400 - tzOffsetS;  // local 00:00
+  const int64_t start = localDec24 + kTrackerStartHour * 3600;
+  return now >= start && now < midnightOverhead(now, homeLon) - kVisitHalfS;
+}
+
+double pathLat(double lon, double homeLat, double homeLon) {
+  double d = lon - homeLon;  // degrees still to travel (he moves west, towards smaller lon)
+  if (d < 0) d = 0;
+  const double amp = std::fmin(22.0, d * 0.35);
+  const double lat = homeLat + amp * std::sin(d * 4.0 * geo::kDeg);
+  return std::fmax(-60.0, std::fmin(72.0, lat));
+}
+
+void position(int64_t now, double homeLat, double homeLon, double& lat, double& lon, bool& atPole) {
+  const int64_t dec25 = daysFromCivil(yearOf(now), 12, 25) * 86400;
+  lon = static_cast<double>(dec25 - now) / 3600.0 * 15.0;  // where it is midnight now
+  atPole = lon > 180.0;
+  if (atPole) {
+    lat = 88.0;
+    lon = homeLon;
+    return;
+  }
+  if (lon < homeLon) lon = homeLon;
+  lat = pathLat(lon, homeLat, homeLon);
+}
+
+double speedKmh(double lat) { return 15.0 * 111.32 * std::cos(lat * geo::kDeg); }
+
+double deliveredFraction(int64_t now) {
+  const double f = static_cast<double>(now - departure(now)) / (24.0 * 3600.0);
+  return std::fmax(0.0, std::fmin(1.0, f));
+}
+
 }  // namespace santa

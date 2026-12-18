@@ -25,4 +25,32 @@ bool sleigh(int64_t now, double homeLat, double homeLon, float rangeKm, ac::Airc
 // Gregorian year of a unix time (UTC).
 int yearOf(int64_t t);
 
+// ---- Christmas Eve tracker (shown before the visit, from late afternoon on December 24)
+
+// Local clock hour on December 24 when the tracker starts.
+constexpr int kTrackerStartHour = 16;
+
+// Santa leaves the North Pole when it is midnight on the date line (12:00 UTC on December 24)
+// and then follows local midnight westwards around the world.
+int64_t departure(int64_t now);
+
+// True from kTrackerStartHour (local clock, `tzOffsetS` from UTC) on December 24 until his
+// visit to the home at `homeLon` begins.
+bool trackerActive(int64_t now, double homeLon, int tzOffsetS);
+
+// Where Santa is at `now` on his way to the home. `atPole` is set (and the position is the
+// North Pole) before he has left. His path weaves north and south, settling onto the home's
+// latitude as he gets close.
+void position(int64_t now, double homeLat, double homeLon, double& lat, double& lon, bool& atPole);
+
+// Latitude of his path at longitude `lon`, on the way to the home.
+double pathLat(double lon, double homeLat, double homeLon);
+
+// Ground speed (km/h) of a sleigh keeping pace with midnight at latitude `lat`.
+double speedKmh(double lat);
+
+// A cheerful running total: share of the world's presents delivered so far (0..1), by how
+// far round the world he has travelled.
+double deliveredFraction(int64_t now);
+
 }  // namespace santa

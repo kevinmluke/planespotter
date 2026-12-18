@@ -9,7 +9,7 @@
 
 namespace display {
 
-enum class Kind : uint8_t { None, Setup, Aircraft, Takeover, EmptySky, IssMap, IssAlert, Offline, Message };
+enum class Kind : uint8_t { None, Setup, Aircraft, Takeover, EmptySky, IssMap, IssAlert, Offline, Message, SantaMap };
 
 void begin();
 

@@ -548,6 +548,8 @@ void drawThunk<ui::IssMapScreen>(ui::Canvas& c, const void* v) { ui::drawIssMap(
 template <>
 void drawThunk<ui::IssAlertScreen>(ui::Canvas& c, const void* v) { ui::drawIssAlert(c, *static_cast<const ui::IssAlertScreen*>(v)); }
 template <>
+void drawThunk<ui::SantaMapScreen>(ui::Canvas& c, const void* v) { ui::drawSantaMap(c, *static_cast<const ui::SantaMapScreen*>(v)); }
+template <>
 void drawThunk<ui::SetupScreen>(ui::Canvas& c, const void* v) { ui::drawSetup(c, *static_cast<const ui::SetupScreen*>(v)); }
 template <>
 void drawThunk<ui::OfflineScreen>(ui::Canvas& c, const void* v) { ui::drawOffline(c, *static_cast<const ui::OfflineScreen*>(v)); }
@@ -571,6 +573,7 @@ ui::AircraftScreen gAs;
 ui::EmptySkyScreen gEs;
 ui::IssMapScreen gIm;
 ui::IssAlertScreen gIa;
+ui::SantaMapScreen gSm;
 ui::SetupScreen gSs;
 ui::OfflineScreen gOs;
 ui::MessageScreen gMs;
@@ -669,6 +672,44 @@ bool buildIssMap(int64_t now, const char* tle1, const char* tle2, bool hasPass, 
   gIm.tzOffsetS = tzOffsetSeconds();
   gIm.tleAgeDays = static_cast<int>(age);
   return true;
+}
+
+// Christmas Eve tracker: Santa's position on his way to the home, refreshed once a minute.
+void buildSantaMap(int64_t now) {
+  reset(gSm);
+  gSm.c = makeCommon(ui::Freshness::Live, 0, -1);
+  const int64_t tq = now - now % 60;
+  const double hLat = gSettings.lat, hLon = gSettings.lon;
+  double lat, lon;
+  bool atPole;
+  santa::position(tq, hLat, hLon, lat, lon, atPole);
+  gSm.homeLat = hLat;
+  gSm.homeLon = hLon;
+  gSm.lat = q(lat, 0.1f);
+  gSm.lon = q(lon, 0.1f);
+  gSm.atPole = atPole;
+  // Route from the date line to the home; the part behind him is dotted.
+  const int n = ui::SantaMapScreen::kTrackPts;
+  const double span = 180.0 - hLon;
+  for (int i = 0; i < n; i++) {
+    const double l = 180.0 - span * i / (n - 1);
+    gSm.trackLon[i] = static_cast<float>(l);
+    gSm.trackLat[i] = static_cast<float>(santa::pathLat(l, hLat, hLon));
+    if (!atPole && l >= lon) gSm.trackNowIndex = i;
+  }
+  gSm.trackCount = n;
+  double sl, so;
+  sgp4::subsolarPoint(sgp4::unixToJd(static_cast<double>(tq)), sl, so);
+  gSm.sunLat = sl;
+  gSm.sunLon = so;
+  gSm.distanceKm = q(geo::distanceKm(hLat, hLon, lat, lon), 10);
+  gSm.speedKmh = atPole ? 0 : q(santa::speedKmh(lat), 10);
+  gSm.presents = static_cast<int64_t>(santa::deliveredFraction(tq) * 2.0e9);
+  gSm.now = tq;
+  gSm.departure = santa::departure(tq);
+  gSm.arrival = santa::midnightOverhead(tq, hLon);
+  gSm.tzOffsetS = tzOffsetSeconds();
+  snprintf(gSm.place, sizeof(gSm.place), "%s", gSettings.placeName);
 }
 
 void showOffline(ui::OfflineReason reason, const char* detail, time_t lastOk) {
@@ -821,6 +862,20 @@ void render() {
 
   // ---- Aircraft (takeover in any mode; normal view in Auto/Aircraft)
   const bool wantAircraft = gSettings.mode != ui::Mode::Iss || (sel.index >= 0 && sel.takeover);
+
+  // ---- Christmas Eve: Santa's tracker map, from late afternoon until his visit. It takes
+  // every other two minutes while there are aircraft to show, and all the time otherwise.
+  // Rare aircraft and emergencies still take over.
+  if (gSettings.hasLocation && timeValid() && !(sel.index >= 0 && sel.takeover) &&
+      santa::trackerActive(now, gSettings.lon, tzOffsetSeconds())) {
+    const bool aircraftScreen = wantAircraft && aircraftUsable && sel.index >= 0;
+    const bool santaTurn = ((now + tzOffsetSeconds()) / 120) % 2 == 0;
+    if (santaTurn || !aircraftScreen) {
+      buildSantaMap(now);
+      present(display::Kind::SantaMap, gSm, 55000);
+      return;
+    }
+  }
   if (wantAircraft && aircraftUsable && sel.index >= 0) {
     const ac::Aircraft& a = snap.list[sel.index];
     reset(gAs);

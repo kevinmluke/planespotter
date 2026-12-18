@@ -23,6 +23,7 @@ void drawAircraft(Canvas& cv, const AircraftScreen& s);
 void drawEmptySky(Canvas& cv, const EmptySkyScreen& s);
 void drawIssMap(Canvas& cv, const IssMapScreen& s);
 void drawIssAlert(Canvas& cv, const IssAlertScreen& s);
+void drawSantaMap(Canvas& cv, const SantaMapScreen& s);
 void drawSetup(Canvas& cv, const SetupScreen& s);
 void drawOffline(Canvas& cv, const OfflineScreen& s);
 void drawMessage(Canvas& cv, const MessageScreen& s);

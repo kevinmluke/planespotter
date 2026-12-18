@@ -105,6 +105,27 @@ struct IssMapScreen {
   bool overLand = false;
 };
 
+// Christmas Eve: where Santa is on his way to the home.
+struct SantaMapScreen {
+  Common c;
+  float homeLat = 0, homeLon = 0;
+  float lat = 0, lon = 0;
+  bool atPole = false;         // not left yet
+  static constexpr int kTrackPts = 90;
+  float trackLat[kTrackPts], trackLon[kTrackPts];
+  int trackCount = 0;
+  int trackNowIndex = 0;       // points before this are behind him
+  float sunLat = 0, sunLon = 0;
+  float distanceKm = 0;
+  float speedKmh = 0;
+  int64_t presents = 0;
+  int64_t now = 0;             // minute resolution
+  int64_t departure = 0;       // leaves the North Pole
+  int64_t arrival = 0;         // overhead at the home
+  int tzOffsetS = 0;
+  char place[48] = "";
+};
+
 struct IssAlertScreen {
   Common c;
   iss::Pass pass;

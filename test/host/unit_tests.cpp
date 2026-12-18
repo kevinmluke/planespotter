@@ -218,6 +218,36 @@ static void testSanta() {
   CHECK(a.lon < lon && a.distKm > 50);
   CHECK(!santa::sleigh(mid + 11 * 60, lat, lon, 80, a));
   CHECK(!santa::sleigh(mid - 86400 * 30, lat, lon, 80, a));     // only on Christmas Eve
+
+  // Christmas Eve tracker: from 4 PM local clock (PST = UTC-8) until the visit starts
+  const int pst = -8 * 3600;
+  const int64_t fourPm = dec24 + 16 * 3600 - pst;            // 2026-12-25 00:00 UTC
+  CHECK(!santa::trackerActive(fourPm - 60, lon, pst));
+  CHECK(santa::trackerActive(fourPm, lon, pst));
+  CHECK(santa::trackerActive(mid - santa::kVisitHalfS - 60, lon, pst));
+  CHECK(!santa::trackerActive(mid - santa::kVisitHalfS, lon, pst));  // the flyover takes over
+  CHECK(!santa::trackerActive(fourPm - 86400, lon, pst));             // not on the 23rd
+  CHECK(!santa::trackerActive(fourPm + 86400, lon, pst));             // not on the 25th
+  CHECK(santa::departure(dec24) == dec24 + 12 * 3600);
+  double slat, slon;
+  bool pole;
+  santa::position(fourPm, lat, lon, slat, slon, pole);        // midnight is on Greenwich
+  CHECK(!pole && std::fabs(slon) < 0.01 && slat > -60 && slat < 72);
+  santa::position(dec24 + 6 * 3600, lat, lon, slat, slon, pole);  // still at the Pole
+  CHECK(pole && slat > 85);
+  santa::position(mid, lat, lon, slat, slon, pole);           // arrives overhead
+  CHECK(!pole && std::fabs(slon - lon) < 0.01 && std::fabs(slat - lat) < 0.01);
+  santa::position(mid - 3600, lat, lon, slat, slon, pole);    // an hour out: east of home, close in
+  CHECK(slon > lon + 14 && slon < lon + 16 && std::fabs(slat - lat) < 6);
+  CHECK(santa::speedKmh(0) > 1660 && santa::speedKmh(0) < 1680);
+  CHECK(santa::deliveredFraction(dec24) == 0.0);
+  CHECK(std::fabs(santa::deliveredFraction(dec24 + 24 * 3600) - 0.5) < 1e-9);
+  // Tokyo (139.7 E, UTC+9): 4 PM is before he leaves; he arrives near local midnight
+  const int jst = 9 * 3600;
+  const int64_t tokyo4 = dec24 + 16 * 3600 - jst;
+  CHECK(santa::trackerActive(tokyo4, 139.7, jst));
+  santa::position(tokyo4, 35.7, 139.7, slat, slon, pole);
+  CHECK(pole);
   // Santa is the rarest aircraft there is: he takes over the screen
   const db::TypeInfo* t = db::findType(santa::kType);
   CHECK(t && db::typeRarity(t) == 100);

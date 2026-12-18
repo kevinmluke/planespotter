@@ -781,6 +781,126 @@ void drawIssMap(Canvas& cv, const IssMapScreen& s) {
 }
 
 // ---------------------------------------------------------------------------
+// Christmas Eve tracker
+
+namespace {
+
+// Small sleigh with a reindeer in front, flying west (left), centred on (cx, cy).
+void sleighGlyph(Canvas& cv, int cx, int cy) {
+  cv.g.fillRoundRect(cx - 20, cy - 13, 42, 24, 6, gPaper);
+  cv.g.drawRoundRect(cx - 20, cy - 13, 42, 24, 6, gInk);
+  // sleigh body and runner
+  cv.g.fillRect(cx + 4, cy - 4, 12, 7, gInk);
+  cv.g.fillTriangle(cx + 16, cy - 4, cx + 16, cy - 9, cx + 12, cy - 4, gInk);
+  cv.g.drawFastHLine(cx + 2, cy + 6, 16, gInk);
+  cv.g.drawPixel(cx + 1, cy + 5, gInk);
+  cv.g.drawFastVLine(cx + 7, cy + 3, 3, gInk);
+  cv.g.drawFastVLine(cx + 13, cy + 3, 3, gInk);
+  // harness
+  cv.g.drawLine(cx - 4, cy - 1, cx + 4, cy - 1, gInk);
+  // reindeer: body, legs, head, antlers
+  cv.g.fillRect(cx - 14, cy - 3, 10, 4, gInk);
+  cv.g.drawLine(cx - 13, cy + 1, cx - 15, cy + 5, gInk);
+  cv.g.drawLine(cx - 6, cy + 1, cx - 4, cy + 5, gInk);
+  cv.g.fillRect(cx - 17, cy - 6, 4, 4, gInk);
+  cv.g.drawLine(cx - 16, cy - 6, cx - 18, cy - 10, gInk);
+  cv.g.drawLine(cx - 15, cy - 6, cx - 13, cy - 10, gInk);
+}
+
+// "4 h 52 min", "52 min"
+void formatCountdown(int64_t secs, char* out, size_t n) {
+  int mins = static_cast<int>((secs + 59) / 60);
+  if (mins < 1) mins = 1;
+  if (mins >= 60) std::snprintf(out, n, "%d h %02d min", mins / 60, mins % 60);
+  else std::snprintf(out, n, "%d min", mins);
+}
+
+}  // namespace
+
+void drawSantaMap(Canvas& cv, const SantaMapScreen& s) {
+  beginFrame(cv, s.c);
+  const int W = db::kMapW, H = db::kMapH;
+  const bool fr = s.c.lang == Lang::FR;
+  drawWorld(cv, s.sunLat, s.sunLon);
+
+  // His route: dotted behind him, bold ahead (to the home).
+  for (int pass = 0; pass < 2; pass++) {
+    for (int i = 1; i < s.trackCount; i++) {
+      const float x0 = mapX(s.trackLon[i - 1]), x1 = mapX(s.trackLon[i]);
+      if (std::fabs(x1 - x0) > W / 2) continue;
+      const float y0 = mapY(s.trackLat[i - 1]), y1 = mapY(s.trackLat[i]);
+      const bool ahead = i > s.trackNowIndex;
+      if (pass == 0) thickLine(cv, x0, y0, x1, y1, ahead ? 5 : 3, gPaper);
+      else if (ahead) thickLine(cv, x0, y0, x1, y1, 2, gInk);
+      else if (i % 2 == 0) cv.g.drawLine(std::lround(x0), std::lround(y0), std::lround(x1), std::lround(y1), gInk);
+    }
+  }
+  drawHome(cv, s.homeLat, s.homeLon);
+  int sx = std::lround(mapX(s.lon)), sy = std::lround(mapY(s.lat));
+  if (sx < 22) sx = 22;
+  if (sx > W - 23) sx = W - 23;
+  if (sy < 14) sy = 14;
+  if (sy > H - 13) sy = H - 13;
+  sleighGlyph(cv, sx, sy);
+
+  // ---- Right panel
+  const int x0 = W + 10, x1 = kW - 8, pw = x1 - x0;
+  cv.g.drawFastVLine(W, 0, H, gInk);
+  Common cc = s.c;
+  cc.status.aircraftCount = -1;
+  statusBar(cv, cc, x0, x1, 16, false);
+  cv.g.drawFastHLine(W, 22, kW - W, gInk);
+  // French accents are tall: a size down keeps them clear of the status bar.
+  const int tw = fr ? drawText(cv, F_BIG, x0, 58, "PÈRE NOËL") : drawText(cv, F_HUGE, x0, 60, "SANTA");
+  const char* hoho = fr ? "Oh oh oh !" : "Ho ho ho!";
+  if (tw + 10 + textWidth(cv, F_SMALL, hoho) <= pw) drawText(cv, F_SMALL, x1, 58, hoho, Align::Right);
+
+  char buf[96], num[32];
+  const char* place = s.place[0] ? s.place : (fr ? "chez vous" : "your home");
+  const uint8_t* const labelFonts[] = {F_LABEL, F_TINY};
+  if (s.atPole) {
+    drawFit(cv, labelFonts, 2, x0, 86, pw, fr ? "Quitte le pôle Nord dans" : "Leaves the North Pole in");
+    formatCountdown(s.departure - s.now, buf, sizeof(buf));
+  } else {
+    std::snprintf(buf, sizeof(buf), fr ? (s.place[0] ? "Arrive à %s dans" : "Arrive %s dans") : "Reaches %s in", place);
+    drawFit(cv, labelFonts, 2, x0, 86, pw, buf);
+    formatCountdown(s.arrival - s.now, buf, sizeof(buf));
+  }
+  const uint8_t* const bigFonts[] = {F_BIG, F_VALUE};
+  drawFit(cv, bigFonts, 2, x0, 116, pw, buf);
+  char hm[12];
+  formatLocalTime(s.arrival, s.tzOffsetS, s.c.clock24, hm, sizeof(hm));
+  std::snprintf(buf, sizeof(buf), fr ? "Au-dessus de chez vous vers %s" : "Over your home around %s", hm);
+  const uint8_t* const smallFonts[] = {F_SMALL, F_TINY};
+  drawFit(cv, smallFonts, 2, x0, 136, pw, buf);
+
+  cv.g.drawFastHLine(W, 146, kW - W, gInk);
+  drawText(cv, F_LABEL, x0, 166, fr ? "Distance" : "Distance");
+  drawText(cv, F_LABEL, x0 + 116, 166, fr ? "Vitesse" : "Speed");
+  const Units u = s.c.units == Units::Aviation ? Units::Metric : s.c.units;
+  text::formatDistance(s.distanceKm, u, fr, buf, sizeof(buf));
+  const uint8_t* const valFonts[] = {F_MED_B, F_BODY_B, F_SMALL};
+  drawFit(cv, valFonts, 3, x0, 190, 110, buf);
+  if (s.atPole) {
+    std::snprintf(buf, sizeof(buf), "%s", fr ? "À l'arrêt" : "Parked");
+  } else if (u == Units::Imperial) {
+    text::formatThousands(std::lround(s.speedKmh / 1.609344 / 10.0) * 10, fr, num, sizeof(num));
+    std::snprintf(buf, sizeof(buf), "%s mph", num);
+  } else {
+    text::formatThousands(std::lround(s.speedKmh / 10.0) * 10, fr, num, sizeof(num));
+    std::snprintf(buf, sizeof(buf), "%s km/h", num);
+  }
+  drawFit(cv, valFonts, 3, x0 + 116, 190, pw - 116, buf);
+
+  cv.g.drawFastHLine(W, 202, kW - W, gInk);
+  drawText(cv, F_LABEL, x0, 222, fr ? "Cadeaux livrés" : "Presents delivered");
+  text::formatThousands(static_cast<long>(s.presents), fr, num, sizeof(num));
+  drawFit(cv, valFonts, 3, x0, 246, pw, num);
+  drawFit(cv, smallFonts, 2, x0, 266, pw,
+          fr ? "Il ne passe que si vous dormez !" : "He only stops once you're asleep!");
+}
+
+// ---------------------------------------------------------------------------
 
 namespace {
 
